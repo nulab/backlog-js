@@ -198,14 +198,25 @@ into `createClient` (or the `Backlog` constructor) and the `OAuth2` constructor.
 
 ```typescript
 import { createClient } from 'backlog-js';
-import { ProxyAgent, fetch as undiciFetch } from 'undici';
+import { FormData as UndiciFormData, ProxyAgent, fetch as undiciFetch } from 'undici';
 
 const dispatcher = new ProxyAgent('https://proxy.example.com:8080');
+const fetchWithProxy = ((...args: Parameters<typeof undiciFetch>) => {
+  const [input, init] = args;
+  let body = init?.body;
+  if (body instanceof globalThis.FormData) {
+    // Undici 8 expects its own FormData class for multipart uploads.
+    const multipart = new UndiciFormData();
+    body.forEach((value, name) => multipart.append(name, value));
+    body = multipart;
+  }
+  return undiciFetch(input, { ...init, body, dispatcher });
+}) as unknown as typeof globalThis.fetch;
 
 const client = createClient({
   host: 'example.backlog.com',
   apiKey: 'YOUR_API_KEY',
-  fetch: (input, init) => undiciFetch(input, { ...init, dispatcher }),
+  fetch: fetchWithProxy,
 });
 ```
 

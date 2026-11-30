@@ -9,7 +9,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      exclude: ['node_modules/', 'test/', 'dist/'],
+      exclude: ['**/node_modules/**', 'test/**', 'dist/**'],
     },
   },
 });
