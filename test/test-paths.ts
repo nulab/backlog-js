@@ -47,6 +47,18 @@ const cases = [
     call: (c: api.Client, v: string) => api.deleteDocument(c, v),
   },
   {
+    name: "update document metadata",
+    method: "PATCH",
+    path: "documents/..%2Fprojects%2FAUDIT",
+    call: (c: api.Client, v: string) => api.updateDocument(c, v, { title: "test" }),
+  },
+  {
+    name: "update document content",
+    method: "PATCH",
+    path: "documents/..%2Fprojects%2FAUDIT/content",
+    call: (c: api.Client, v: string) => api.updateDocumentContent(c, v, "test"),
+  },
+  {
     name: "comment",
     method: "POST",
     path: "issues/..%2Fprojects%2FAUDIT/comments",

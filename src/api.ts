@@ -1343,6 +1343,28 @@ export function addDocument(
   return client.post("documents", params);
 }
 
+/** Updates the title or emoji of a document in a space with the update API enabled. */
+export async function updateDocument(
+  client: Client,
+  documentId: string,
+  { title, emoji }: Option.Document.UpdateDocumentParams,
+): Promise<Entity.Document.UpdateDocumentResponse> {
+  if (title === undefined && emoji === undefined) {
+    throw new Error("Specify title or emoji.");
+  }
+
+  return client.patch(`documents/${encodePathSegment(documentId)}`, { title, emoji });
+}
+
+/** Replaces the entire document body with Pandoc Markdown in a space with the update API enabled. */
+export async function updateDocumentContent(
+  client: Client,
+  documentId: string,
+  content: string,
+): Promise<Entity.Document.UpdateDocumentContentResponse> {
+  return client.patch(`documents/${encodePathSegment(documentId)}/content`, { content });
+}
+
 /**
  * https://developer.nulab.com/docs/backlog/api/2/delete-document/
  */

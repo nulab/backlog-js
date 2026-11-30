@@ -34,6 +34,14 @@ export declare namespace Document {
     parentId?: string;
     addLast?: boolean;
   }
+
+  /** Provide at least one of title or emoji. */
+  interface UpdateDocumentParams {
+    /** Omit to keep the current title, or pass an empty string to clear it. */
+    title?: string;
+    /** Pass a single emoji, omit to keep the current emoji, or pass an empty string to remove it. */
+    emoji?: string;
+  }
 }
 
 export namespace Space {

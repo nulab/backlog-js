@@ -482,6 +482,31 @@ export namespace Document {
     childDocumentIds: string[];
   }
 
+  export interface UpdatedDocument {
+    id: string;
+    projectId: number;
+    title: string;
+    /** ProseMirror document JSON. */
+    json: Record<string, unknown> | null;
+    /** Normalized Pandoc Markdown, or plain text when markdownIsFallback is true. */
+    plain: string | null;
+    statusId: number;
+    emoji: string | null;
+    createdUserId: number | null;
+    created: string;
+    updatedUserId: number | null;
+    updated: string;
+  }
+
+  export type UpdateDocumentResponse = UpdatedDocument;
+
+  export interface UpdateDocumentContentResponse extends UpdatedDocument {
+    /** Reason the document was not updated, such as NO_CHANGE, or null on update. */
+    code: string | null;
+    /** When true, plain contains fallback text. Avoid using it as Markdown for a subsequent update. */
+    markdownIsFallback: boolean;
+  }
+
   export interface DocumentComment {
     id: string;
     documentId: string;
