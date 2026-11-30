@@ -639,6 +639,97 @@ describe("Backlog API", () => {
     expect(data).toEqual(Fixtures.document);
   });
 
+  describe("Document updates", () => {
+    const documentId = "01939983409c79d5a06a49859789e38f";
+    const path = `/api/v2/documents/${documentId}`;
+    const reqHeaders = {
+      "Backlog-API-Key": apiKey,
+      "Content-Type": "application/x-www-form-urlencoded",
+    };
+    const updatedDocument: backlogjs.Entity.Document.UpdatedDocument = {
+      id: documentId,
+      projectId: 1,
+      title: "Document title",
+      json: null,
+      plain: null,
+      statusId: 1,
+      emoji: null,
+      createdUserId: null,
+      created: "2026-08-29T01:05:54Z",
+      updatedUserId: 1,
+      updated: "2026-08-29T01:07:02Z",
+    };
+
+    it.each([
+      [{ title: "" }, "title=", { ...updatedDocument, title: "", emoji: "📝" }],
+      [{ emoji: "" }, "emoji=", updatedDocument],
+      [
+        { title: "Notes & tasks", emoji: "📝" },
+        "title=Notes%20%26%20tasks&emoji=%F0%9F%93%9D",
+        { ...updatedDocument, title: "Notes & tasks", emoji: "📝" },
+      ],
+    ] as const)(
+      "should send only the requested metadata fields (%j).",
+      async (params, body, data) => {
+        mockRequest({ method: "PATCH", path, reqHeaders, body, status: 200, data, times: 1 });
+
+        await expect(backlog.updateDocument(documentId, params)).resolves.toEqual(data);
+      },
+    );
+
+    it("should reject a metadata update with no fields.", async () => {
+      await expect(backlog.updateDocument(documentId, {})).rejects.toThrow(
+        "Specify title or emoji.",
+      );
+    });
+
+    it("should replace the document body and return the update result.", async () => {
+      const content = "# Heading\n\nMarkdown with & and + 📝";
+      const data: backlogjs.Entity.Document.UpdateDocumentContentResponse = {
+        ...updatedDocument,
+        json: { type: "doc" },
+        plain: `${content}\n`,
+        code: null,
+        markdownIsFallback: false,
+      };
+      mockRequest({
+        method: "PATCH",
+        path: `${path}/content`,
+        reqHeaders,
+        body: `content=${encodeURIComponent(content)}`,
+        status: 200,
+        data,
+        times: 1,
+      });
+
+      const client = backlogjs.createClient(configure);
+      await expect(backlogjs.updateDocumentContent(client, documentId, content)).resolves.toEqual(
+        data,
+      );
+    });
+
+    it("should expose the conflict reason when the document changed during an update.", async () => {
+      const data = {
+        errors: [{ message: "Document changed", code: 7, moreInfo: "DOCUMENT_CHANGED" }],
+      };
+      mockRequest({
+        method: "PATCH",
+        path: `${path}/content`,
+        reqHeaders,
+        body: "content=",
+        status: 409,
+        data,
+        times: 1,
+      });
+
+      await expect(backlog.updateDocumentContent(documentId, "")).rejects.toMatchObject({
+        name: "BacklogApiError",
+        status: 409,
+        body: data,
+      });
+    });
+  });
+
   it("should delete a document.", async () => {
     const documentId = "01939983409c79d5a06a49859789e38f";
     mockRequest({

@@ -991,6 +991,22 @@ export default class Backlog extends Request {
     return Api.addDocument(this, params);
   }
 
+  /** Updates the title or emoji of a document in a space with the update API enabled. */
+  public updateDocument(
+    documentId: string,
+    params: Option.Document.UpdateDocumentParams,
+  ): Promise<Entity.Document.UpdateDocumentResponse> {
+    return Api.updateDocument(this, documentId, params);
+  }
+
+  /** Replaces the entire document body with Pandoc Markdown in a space with the update API enabled. */
+  public updateDocumentContent(
+    documentId: string,
+    content: string,
+  ): Promise<Entity.Document.UpdateDocumentContentResponse> {
+    return Api.updateDocumentContent(this, documentId, content);
+  }
+
   /**
    * https://developer.nulab.com/docs/backlog/api/2/delete-document/
    */
