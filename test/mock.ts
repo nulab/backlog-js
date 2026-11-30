@@ -1,5 +1,5 @@
 import * as qs from "qs";
-import { fetch as undiciFetch, MockAgent, Interceptable } from "undici";
+import { fetch as undiciFetch, FormData as UndiciFormData, MockAgent, Interceptable } from "undici";
 import type { Fetch } from "../src/types";
 
 let undiciInterceptable: Interceptable;
@@ -61,7 +61,16 @@ export const mockFetch: Fetch = (input, init) => {
   if (!mockAgent) {
     throw new Error("mockFetch was called without an active MockAgent. Call mockPrepare() first.");
   }
-  return <any>undiciFetch(<any>input, { ...(<any>init), dispatcher: mockAgent });
+  let body: RequestInit["body"] | UndiciFormData = init?.body;
+  if (body instanceof FormData) {
+    // Undici's fetch recognizes only its own FormData class for multipart bodies.
+    const multipart = new UndiciFormData();
+    body.forEach((value, name) => {
+      multipart.append(name, value);
+    });
+    body = multipart;
+  }
+  return <any>undiciFetch(<any>input, { ...(<any>init), body, dispatcher: mockAgent });
 };
 
 export const mockPrepare = (host: string) => {

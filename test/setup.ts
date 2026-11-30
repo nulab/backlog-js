@@ -1,7 +1,13 @@
-import * as dotenv from "dotenv";
+import { loadEnvFile } from "node:process";
 import { mockFetch } from "./mock";
 
-dotenv.config();
+try {
+  loadEnvFile();
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+    throw error;
+  }
+}
 
 // The test suite must never touch the network: `test.ts` reads BACKLOG_HOST,
 // BACKLOG_API_KEY and BACKLOG_CLIENT_ID from the environment, so a request that

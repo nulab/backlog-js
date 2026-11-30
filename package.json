@@ -42,18 +42,18 @@
   "author": "vvatanabe",
   "license": "MIT",
   "dependencies": {
-    "qs": "^6.12.1"
+    "qs": "^6.17.1"
   },
   "devDependencies": {
-    "@types/node": "^25.2.3",
-    "@types/qs": "^6.9.15",
-    "dotenv": "^16.4.5",
-    "oxfmt": "^0.72.0",
-    "oxlint": "^1.72.0",
-    "tsdown": "^0.21.1",
-    "typescript": "^5.5.2",
-    "undici": "^6.19.2",
-    "vitest": "^4.0.18"
+    "@types/node": "^26.6.11",
+    "@types/qs": "^6.15.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2",
+    "undici": "^8.13.1",
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "nulab",
