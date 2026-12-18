@@ -70,7 +70,9 @@ export default class Request {
     const { apiKey, accessToken, timeout, userAgent } = this.configure;
     const query: Params = {};
     const headers: Record<string, string> = {};
-    const init: RequestInit = { method: method, headers };
+    // Credentials can be in custom headers or in the OAuth token request body.
+    // Reject redirects before fetch can forward either to another origin.
+    const init: RequestInit = { method, headers, redirect: "error" };
     if (timeout) {
       init["timeout"] = timeout;
     }

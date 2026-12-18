@@ -191,6 +191,12 @@ serve({ fetch: app.fetch, port: 3000 });
 console.log('Hono server started on port 3000');
 ```
 
+## HTTP redirects
+
+API and OAuth token requests reject HTTP redirects, including redirects on the
+same origin. Configure the client with the final host. If you supply a custom
+`fetch` implementation, make sure it honors `redirect: "error"`.
+
 ## HTTP proxy support
 
 You can route requests through an HTTP proxy by injecting a custom `fetch` function
