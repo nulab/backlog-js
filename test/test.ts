@@ -857,6 +857,59 @@ describe("Standalone functions", () => {
   });
 });
 
+describe("HTTP redirects", () => {
+  const host = "space.example";
+  const origin = `https://${host}`;
+  const oauth = new backlogjs.OAuth2({ clientId: "client", clientSecret: "secret" });
+
+  afterEach(() => mockCleanup());
+
+  it.each([
+    {
+      method: "GET",
+      path: "/api/v2/space",
+      status: 301,
+      target: origin,
+      send: () => new backlogjs.Backlog({ host, accessToken: "token" }).getSpace(),
+    },
+    {
+      method: "GET",
+      path: "/api/v2/space",
+      status: 302,
+      send: () => new backlogjs.Backlog({ host, apiKey: "key" }).getSpace(),
+    },
+    {
+      method: "POST",
+      path: "/api/v2/oauth2/token",
+      status: 307,
+      send: () => oauth.refreshAccessToken({ host, refreshToken: "refresh" }),
+    },
+    {
+      method: "POST",
+      path: "/api/v2/oauth2/token",
+      status: 308,
+      send: () => oauth.getAccessToken({ host, code: "code" }),
+    },
+  ])(
+    "rejects $status on $method $path without contacting the target",
+    async ({ method, path, status, send, target = "https://other.example" }) => {
+      const agent = mockPrepare(origin);
+      agent
+        .get(origin)
+        .intercept({ method, path })
+        .reply(status, "", {
+          headers: { location: target + "/destination" },
+        });
+      const contacted = vi.fn(() => ({ statusCode: 200, data: "{}" }));
+      agent.get(target).intercept({ method: /.*/, path: "/destination" }).reply(contacted);
+
+      await expect(send()).rejects.toThrow();
+      expect(contacted).not.toHaveBeenCalled();
+      expect(agent.pendingInterceptors().map((entry) => entry.path)).toEqual(["/destination"]);
+    },
+  );
+});
+
 describe("Custom fetch option", () => {
   it("should use the provided fetch function instead of global fetch", async () => {
     let capturedUrl: string | undefined;
