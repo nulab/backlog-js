@@ -42,17 +42,17 @@
   "author": "vvatanabe",
   "license": "MIT",
   "dependencies": {
-    "qs": "^6.17.1"
+    "qs": "^6.17.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/qs": "^6.15.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
-    "tsdown": "^0.23.7",
-    "typescript": "^7.0.2",
-    "undici": "^8.13.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2",
+    "undici": "^8.14.1",
     "vitest": "^5.1.2"
   },
   "keywords": [
