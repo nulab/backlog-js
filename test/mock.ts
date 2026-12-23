@@ -79,6 +79,7 @@ export const mockPrepare = (host: string) => {
   // letting them escape to the real network.
   mockAgent.disableNetConnect();
   undiciInterceptable = mockAgent.get(host);
+  return mockAgent;
 };
 
 export const mockCleanup = () => {
